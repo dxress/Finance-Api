@@ -5,7 +5,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, field_validator
 from typing import Literal
-
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 
 class Transaction(BaseModel):
     id: int | None = None
@@ -47,6 +48,25 @@ class TransactionUpdate(BaseModel):
 
 
 app = FastAPI()
+
+app.mount(
+    "/static",
+    StaticFiles(directory=Path(__file__).resolve().parent / "static"),
+    name="static"
+)
+@app.get("/dashboard", include_in_schema=False)
+def dashboard():
+    return FileResponse(
+        Path(__file__).resolve().parent / "static" / "index.html"
+    )
+
+
+
+
+
+
+
+
 # Caminho do arquivo do banco de dados
 DATABASE_PATH = Path(__file__).resolve().parent / "finance.db"
 
@@ -253,3 +273,4 @@ def update_transaction(
     connection.close()
 
     return dict(transaction)
+
